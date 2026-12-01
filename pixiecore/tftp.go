@@ -31,7 +31,10 @@ func (s *Server) serveTFTP(addr string) error {
 
 	// use nil in place of handler to disable read or write operations
 	tftpServer := tftp.NewServer(s.readHandler, nil)
-	tftpServer.SetTimeout(time.Minute)     // optional
+	tftpServer.SetTimeout(time.Minute) // optional
+	// Transfers are answered from the listening socket. Otherwise each transfer binds a new socket to the
+	// address the request was sent to, which fails when that address belongs to another vrf than the server.
+	tftpServer.EnableSinglePort()
 	err := tftpServer.ListenAndServe(addr) // blocks until s.Shutdown() is called
 	if err != nil {
 		return fmt.Errorf("TFTP server shut down: %w", err)
